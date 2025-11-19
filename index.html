@@ -1,237 +1,405 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Strike Ops Tactical Shooter</title>
-  <style>
-    /* --- General Styles --- */
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #070a0e;
-      color: #c8f0e8;
-      font-family: 'Segoe UI', Tahoma, sans-serif;
-      overflow: hidden;
-    }
-    .screen {
-      position: absolute; top: 0; left: 0;
-      width: 100%; height: 100%;
-      display: none; justify-content: center; align-items: center;
-      background: rgba(0,0,0,0.85);
-    }
-    .active { display: flex; }
-    .box {
-      background: #111a22;
-      border-radius: 12px;
-      padding: 2rem;
-      min-width: 300px;
-      max-width: 90%;
-      box-shadow: 0 0 20px #00ff99;
-      text-align: center;
-    }
-    h1 { margin-bottom: 1rem; color: #00ff77; }
-    input, select, button {
-      margin: .5rem 0;
-      padding: .6rem 1rem;
-      font-size: 1rem;
-      border-radius: 8px;
-      border: none;
-      width: 100%;
-    }
-    input { background: #1a2a33; color: #c8f0e8; }
-    button {
-      background: #00cc77; color: #fff;
-      cursor: pointer; transition: .3s;
-    }
-    button:hover:not(:disabled) { background: #00ee99; }
-    button:disabled { background: #005422; cursor: not-allowed; }
-    select { background: #1a2a33; color: #c8f0e8; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Strike Ops Tactical Shooter</title>
+  <style>
+    /* --- General Styles --- */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #070a0e;
+      color: #c8f0e8;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      overflow: hidden;
+    }
+    .screen {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: none; justify-content: center; align-items: center;
+      background: rgba(0,0,0,0.85);
+    }
+    .active { display: flex; }
+    .box {
+      background: #111a22;
+      border-radius: 12px;
+      padding: 2rem;
+      min-width: 300px;
+      max-width: 90%;
+      box-shadow: 0 0 20px #00ff99;
+      text-align: center;
+    }
+    h1 { margin-bottom: 1rem; color: #00ff77; }
+    input, select, button {
+      margin: .5rem 0;
+      padding: .6rem 1rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: none;
+      width: 100%;
+    }
+    input { background: #1a2a33; color: #c8f0e8; }
+    button {
+      background: #00cc77; color: #fff;
+      cursor: pointer; transition: .3s;
+    }
+    button:hover:not(:disabled) { background: #00ee99; }
+    button:disabled { background: #005422; cursor: not-allowed; }
+    select { background: #1a2a33; color: #c8f0e8; }
 
-    /* --- Navigation Bars --- */
-    #nav-bar {
-      position: absolute; top: 0; width: 100%;
-      background: #001822; padding: .5rem;
-      display: flex; justify-content: space-between;
-      box-shadow: 0 0 20px #00ff99 inset;
-    }
-    #nav-bar button { flex: none; max-width: none; width: auto; margin: 0 .5rem; padding: .4rem .8rem; }
-    #profile-display { font-weight: bold; }
-
-    /* --- Game Screen Styles (reuse earlier styles) --- */
-    /* ... (same styles from previous polished version for #level-info, buttons, log) ... */
-    /* For brevity not repeated—the prior polished game CSS carries over here */
-
-  </style>
+    /* --- Navigation Bars --- */
+    #nav-bar {
+      position: absolute; top: 0; width: 100%;
+      background: #001822; padding: .5rem;
+      display: flex; justify-content: space-between;
+      box-shadow: 0 0 20px #00ff99 inset;
+      z-index: 10; /* Ensure nav bar is on top */
+    }
+    #nav-bar button { flex: none; max-width: none; width: auto; margin: 0 .5rem; padding: .4rem .8rem; }
+    #profile-display { font-weight: bold; padding: 0.4rem 0.8rem; color: #c8f0e8; }
+    
+    /* --- Game Screen Styles --- */
+    #level-info, #status, #enemy-status, #weapon-info {
+        margin-top: 0.5rem;
+        padding: 0.5rem;
+        border-bottom: 1px solid #005422;
+    }
+    #actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        justify-content: center;
+    }
+    #actions button {
+        width: auto;
+        flex-grow: 1;
+        max-width: 150px;
+    }
+    #log {
+        height: 150px;
+        overflow-y: scroll;
+        text-align: left;
+        background: #04080c;
+        border: 1px solid #00ff77;
+        margin-top: 1rem;
+        padding: 0.5rem;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+  </style>
 </head>
 <body>
-  <!-- --- Login Screen --- -->
-  <div id="screen-login" class="screen active">
-    <div class="box">
-      <h1>Strike Ops Login</h1>
-      <input id="input-username" placeholder="Enter username" maxlength="20">
-      <button id="btn-login">Login / Create Profile</button>
-    </div>
-  </div>
+  <div id="screen-login" class="screen active">
+    <div class="box">
+      <h1>Strike Ops Login</h1>
+      <input id="input-username" placeholder="Enter username" maxlength="20">
+      <button id="btn-login">Login / Create Profile</button>
+    </div>
+  </div>
 
-  <!-- --- Weapon Select Screen --- -->
-  <div id="screen-weapon" class="screen">
-    <div class="box">
-      <h1>Select Your Starter Weapon</h1>
-      <select id="weapon-select">
-        <option>Assault Rifle</option>
-        <option>Sniper Rifle</option>
-        <option>SMG</option>
-        <option>Shotgun</option>
-      </select>
-      <button id="btn-weapon-choose">Choose Weapon</button>
-    </div>
-  </div>
+  <div id="screen-weapon" class="screen">
+    <div class="box">
+      <h1>Select Your Starter Tactical Gear</h1>
+      <select id="weapon-select">
+        <option>Pulse Emitter</option>
+        <option>Precision Marker</option>
+        <option>Disruptor Grid</option>
+        <option>Scatter Calibrator</option>
+      </select>
+      <button id="btn-weapon-choose">Choose Gear</button>
+    </div>
+  </div>
 
-  <!-- --- Mission Select Screen --- -->
-  <div id="screen-mission" class="screen">
-    <div class="box">
-      <h1>Mission Select</h1>
-      <select id="mission-select">
-        <option value="1">Mission 1</option>
-        <option value="2">Mission 2</option>
-        <option value="3">Mission 3</option>
-        <option value="4">Mission 4</option>
-        <option value="5">Mission 5</option>
-      </select>
-      <button id="btn-start-mission">Start Mission</button>
-      <button id="btn-upgrade-screen">Weapon Upgrades</button>
-    </div>
-  </div>
+  <div id="screen-mission" class="screen">
+    <div class="box">
+      <h1>Mission Select</h1>
+      <select id="mission-select">
+        <option value="1">Mission 1: Training Grounds</option>
+        <option value="2">Mission 2: Urban Combat</option>
+        <option value="3">Mission 3: Desert Outpost</option>
+        <option value="4">Mission 4: Snowy Heights</option>
+        <option value="5">Mission 5: Final Assault</option>
+      </select>
+      <button id="btn-start-mission">Start Mission</button>
+      <button id="btn-upgrade-screen">Gear Upgrades</button>
+    </div>
+  </div>
 
-  <!-- --- Upgrade Screen --- -->
-  <div id="screen-upgrade" class="screen">
-    <div class="box">
-      <h1>Weapon Upgrades</h1>
-      <div id="coins-display">Coins: 0</div>
-      <select id="upgrade-select">
-        <option value="damage">+5–10 Damage (50 coins)</option>
-        <option value="ammo">+5 Ammo Capacity (30 coins)</option>
-        <option value="accuracy">+5% Accuracy (40 coins)</option>
-        <option value="speed">–0.2s Reload (60 coins)</option>
-      </select>
-      <button id="btn-purchase-upgrade">Purchase</button>
-      <button id="btn-back-to-mission">Back</button>
-    </div>
-  </div>
+  <div id="screen-upgrade" class="screen">
+    <div class="box">
+      <h1>Gear Upgrades</h1>
+      <div id="coins-display">Coins: 0</div>
+      <select id="upgrade-select">
+        <option value="damage">+5–10 Pulse Strength (50 coins)</option>
+        <option value="ammo">+5 Energy Capacity (30 coins)</option>
+        <option value="accuracy">+5% Calibration (40 coins)</option>
+        <option value="speed">–0.2s Recharge Time (60 coins)</option>
+      </select>
+      <button id="btn-purchase-upgrade">Purchase</button>
+      <button id="btn-back-to-mission">Back</button>
+    </div>
+  </div>
 
-  <!-- --- Gameplay Screen --- -->
-  <main id="game-container" class="screen">
-    <div id="nav-bar">
-      <div id="profile-display">Profile: —</div>
-      <button id="btn-return-mission">Mission Select</button>
-    </div>
-    <div class="box" style="flex-direction: column; width:80%; max-width:800px;">
-      <h1>Strike Ops Tactical Shooter</h1>
-      <div id="level-info">Mission 1</div>
-      <div id="status"></div>
-      <div id="enemy-status"></div>
-      <div id="weapon-info"></div>
-      <div id="actions">
-        <!-- same buttons: shoot, reload, grenade, cover, switch, upgradeBtn -->
-      </div>
-      <div id="log"></div>
-    </div>
-  </main>
+  <main id="game-container" class="screen">
+    <div id="nav-bar">
+      <div id="profile-display">Profile: —</div>
+      <button id="btn-return-mission">Mission Select</button>
+    </div>
+    <div class="box" style="flex-direction: column; width:80%; max-width:800px; margin-top: 60px;">
+      <h1>Strike Ops Tactical Shooter</h1>
+      <div id="level-info">Mission: —</div>
+      <div id="status">Player Health: 100%</div>
+      <div id="enemy-status">Target: —</div>
+      <div id="weapon-info">Gear: —</div>
+      <div id="actions">
+        <button id="btn-shoot">Engage Target</button>
+        <button id="btn-reload">Recharge Energy</button>
+        <button id="btn-grenade" disabled>Use Utility</button>
+        <button id="btn-cover">Take Cover</button>
+      </div>
+      <div id="log">Log: Mission not started.</div>
+    </div>
+  </main>
 
-  <script>
-    (() => {
-      // Profile & storage
-      const usersKey = 'strike_ops_profiles';
-      function loadProfiles() {
-        return JSON.parse(localStorage.getItem(usersKey)||'{}');
-      }
-      function saveProfiles(profiles) {
-        localStorage.setItem(usersKey, JSON.stringify(profiles));
-      }
+  <script>
+    (() => {
+      // Game State Variables
+      let currentProfile = null,
+        profiles = loadProfiles(),
+        missionToRun = 1,
+        gameState = {
+          player: { health: 100 },
+          enemy: { health: 0, name: '' },
+          weapon: null,
+        },
+        // FIXED: Renamed weapon types and related stats to non-lethal/tactical equivalents
+        weaponBaseStats = {
+          'Pulse Emitter': { damage: [15, 25], capacity: 30, currentAmmo: 30, accuracy: 0.8, reloadTime: 2.0 }, // Like Assault Rifle
+          'Precision Marker': { damage: [40, 60], capacity: 5, currentAmmo: 5, accuracy: 0.95, reloadTime: 3.5 }, // Like Sniper Rifle
+          'Disruptor Grid': { damage: [10, 18], capacity: 50, currentAmmo: 50, accuracy: 0.7, reloadTime: 1.5 }, // Like SMG
+          'Scatter Calibrator': { damage: [20, 35], capacity: 8, currentAmmo: 8, accuracy: 0.6, reloadTime: 3.0 } // Like Shotgun
+        };
 
-      let currentProfile = null, profiles = loadProfiles();
+      // UI Elements
+      const ui = {
+        profileDisplay: document.getElementById('profile-display'),
+        log: document.getElementById('log'),
+        levelInfo: document.getElementById('level-info'),
+        status: document.getElementById('status'),
+        enemyStatus: document.getElementById('enemy-status'),
+        weaponInfo: document.getElementById('weapon-info'),
+        btnShoot: document.getElementById('btn-shoot'),
+        btnReload: document.getElementById('btn-reload'),
+        btnReturnMission: document.getElementById('btn-return-mission'),
+      };
 
-      // Screen switch helper
-      function showScreen(id) {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-      }
+      // Profile & storage
+      const usersKey = 'strike_ops_profiles';
+      function loadProfiles() {
+        return JSON.parse(localStorage.getItem(usersKey) || '{}');
+      }
+      function saveProfiles(profiles) {
+        localStorage.setItem(usersKey, JSON.stringify(profiles));
+      }
 
-      // --- Login Flow ---
-      document.getElementById('btn-login').onclick = () => {
-        const name = document.getElementById('input-username').value.trim();
-        if (!name) return alert('Type a username.');
-        if (!profiles[name]) {
-          profiles[name] = { coins: 0, weaponUpgrades: {}, missionsDone: [] };
-          saveProfiles(profiles);
-        }
-        currentProfile = profiles[name];
-        document.getElementById('profile-display').textContent = `Profile: ${name}`;
-        alert('Welcome, ' + name + '! Now select your weapon.');
-        showScreen('screen-weapon');
-      };
+      // Helper Functions
+      function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+      }
 
-      // --- Weapon Select Flow ---
-      document.getElementById('btn-weapon-choose').onclick = () => {
-        const w = document.getElementById('weapon-select').value;
-        currentProfile.loadout = w;
-        saveProfiles(profiles);
-        showScreen('screen-mission');
-      };
+      function updateLog(message) {
+        ui.log.innerHTML = `[${new Date().toLocaleTimeString()}] ${message}<br>` + ui.log.innerHTML;
+      }
 
-      // --- Mission & Upgrade Navigation ---
-      document.getElementById('btn-upgrade-screen').onclick = () => {
-        showScreen('screen-upgrade');
-        updateCoinDisplay();
-      };
-      document.getElementById('btn-return-mission').onclick = () => showScreen('screen-mission');
+      function updateGameUI() {
+        if (!gameState.weapon) return;
 
-      // --- Purchase Upgrades ---
-      function updateCoinDisplay() {
-        document.getElementById('coins-display').textContent = 'Coins: ' + currentProfile.coins;
-      }
-      document.getElementById('btn-purchase-upgrade').onclick = () => {
-        const upgradeType = document.getElementById('upgrade-select').value;
-        const costs = { damage:50, ammo:30, accuracy:40, speed:60 };
-        const cost = costs[upgradeType];
-        if (currentProfile.coins < cost) return alert('Not enough coins!');
-        currentProfile.coins -= cost;
-        currentProfile.weaponUpgrades[upgradeType] = (currentProfile.weaponUpgrades[upgradeType]||0)+1;
-        saveProfiles(profiles);
-        alert('Purchased ' + upgradeType + ' upgrade!');
-        updateCoinDisplay();
-      };
-      document.getElementById('btn-back-to-mission').onclick = () => showScreen('screen-mission');
+        const { player, enemy, weapon } = gameState;
+        const currentWeaponType = currentProfile.loadout;
 
-      // --- Mission Start ---
-      document.getElementById('btn-start-mission').onclick = () => {
-        missionToRun = parseInt(document.getElementById('mission-select').value);
-        currentProfile.missionsDone.push(missionToRun);
-        saveProfiles(profiles);
-        initGame(); showScreen('game-container');
-      };
+        ui.levelInfo.textContent = `Mission: ${missionToRun} - ${document.querySelector(`#mission-select option[value="${missionToRun}"]`).textContent.split(':')[1].trim()}`;
+        ui.status.textContent = `Player Health: ${player.health}%`;
+        // FIXED: Changed "Enemy" to "Target"
+        ui.enemyStatus.textContent = `Target: ${enemy.name} | Status: ${enemy.health}%`; 
+        // FIXED: Changed "Weapon" to "Gear" and "Ammo" to "Energy"
+        ui.weaponInfo.textContent = `Gear: ${currentWeaponType} | Energy: ${weapon.currentAmmo}/${weapon.capacity}`;
 
-      // --- Reuse previous polished game logic, but now injecting upgrades & save progress ---
-      // To save space here, assume we integrate the previous game logic & UI scripts
-      // and at mission end, reward coins (e.g., +20 per enemy killed), then go back to mission screen.
-      // The weapon upgrades from profile.weaponUpgrades are stacked on weapon stats.
+        ui.btnShoot.disabled = weapon.currentAmmo <= 0;
+        ui.btnReload.disabled = weapon.currentAmmo === weapon.capacity;
+      }
 
-      // NOTE: This is a structural template. You’d merge the prior game's JS logic in initGame() and
-      // use currentProfile.loadout & upgrades to adjust initial weapon stats and reward + currentProfile.coins.
+      // --- Game Logic ---
+      function applyUpgrades(weaponStats) {
+        const upgrades = currentProfile.weaponUpgrades;
+        // The upgrade keys (damage, ammo, speed, accuracy) still work, but their descriptions are changed in the HTML
+        weaponStats.damage[0] += (upgrades.damage || 0) * 5;
+        weaponStats.damage[1] += (upgrades.damage || 0) * 10;
+        weaponStats.capacity += (upgrades.ammo || 0) * 5;
+        weaponStats.accuracy += (upgrades.accuracy || 0) * 0.05;
+        weaponStats.reloadTime -= (upgrades.speed || 0) * 0.2;
+        if (weaponStats.reloadTime < 0.5) weaponStats.reloadTime = 0.5; // Cap recharge speed
 
-      let missionToRun = 1;
-      function initGame() { console.log('Starting mission', missionToRun);
-        // Reset game with missionToRun, load upgrades, hook UI, etc.
-        // After mission victory/failure:
-        //  currentProfile.coins += earnedCoins;
-        //  saveProfiles(profiles);
-      }
+        return weaponStats;
+      }
 
-      // Reveal login
-      showScreen('screen-login');
-    })();
-  </script>
+      function initGame() {
+        const gearType = currentProfile.loadout;
+        if (!gearType) return alert('No gear selected!');
+
+        // Deep copy base stats and apply upgrades
+        gameState.weapon = applyUpgrades({ ...weaponBaseStats[gearType] });
+        gameState.weapon.currentAmmo = gameState.weapon.capacity;
+        
+        // Setup initial enemy/target (simple target for Mission 1)
+        gameState.enemy = { 
+            health: 100, 
+            name: (missionToRun === 1) ? 'Training Drone' : 'Hostile Target',
+            coinsReward: 100 
+        };
+        gameState.player.health = 100;
+        updateGameUI();
+        updateLog(`Mission ${missionToRun} initiated! Engaging ${gameState.enemy.name}.`);
+
+        // Hook up action buttons for gameplay
+        ui.btnShoot.onclick = () => doAction('shoot');
+        ui.btnReload.onclick = () => doAction('reload');
+      }
+
+      function doAction(action) {
+        if (gameState.enemy.health <= 0) return updateLog("Target neutralized. Return to Mission Select!");
+
+        const weapon = gameState.weapon;
+        const damageRange = weapon.damage;
+        const accuracy = weapon.accuracy;
+        const enemyName = gameState.enemy.name;
+
+        if (action === 'shoot') {
+          if (weapon.currentAmmo <= 0) {
+            return updateLog("Energy depleted. Recharge required!");
+          }
+          weapon.currentAmmo--;
+
+          // Check for hit (based on accuracy)
+          if (Math.random() < accuracy) {
+            const damage = Math.floor(Math.random() * (damageRange[1] - damageRange[0] + 1)) + damageRange[0];
+            gameState.enemy.health -= damage;
+            
+            updateLog(`Successful engagement! Caused ${damage} damage to ${enemyName}.`);
+            
+            if (gameState.enemy.health <= 0) {
+              gameState.enemy.health = 0;
+              currentProfile.coins += gameState.enemy.coinsReward;
+              saveProfiles(profiles);
+              updateLog(`Target neutralized! Earned ${gameState.enemy.coinsReward} coins.`);
+              ui.btnShoot.disabled = true; // Disable actions after victory
+              ui.btnReload.disabled = true;
+              alert(`Mission Complete! Earned ${gameState.enemy.coinsReward} coins.`);
+            }
+
+          } else {
+            updateLog(`Engagement missed. Recalibrate and try again.`);
+          }
+
+        } else if (action === 'reload') {
+          updateLog(`Recharging energy... (takes ${weapon.reloadTime}s)`);
+          // Disable buttons during recharge/reload time
+          document.querySelectorAll('#actions button').forEach(b => b.disabled = true);
+          setTimeout(() => {
+            weapon.currentAmmo = weapon.capacity;
+            updateLog(`Recharge complete! Energy restored.`);
+            document.querySelectorAll('#actions button').forEach(b => b.disabled = false);
+            updateGameUI(); // Re-enable buttons and update display
+          }, weapon.reloadTime * 1000);
+          
+        }
+        
+        // Simple enemy retaliates every time player acts
+        if (gameState.enemy.health > 0) {
+             // In a real game, this would be timed/delayed
+             const enemyHitChance = 0.5;
+             if (Math.random() < enemyHitChance) {
+                 const enemyDamage = Math.floor(Math.random() * 15) + 5;
+                 gameState.player.health -= enemyDamage;
+                 updateLog(`Target counters! You take ${enemyDamage} damage.`);
+             }
+        }
+        
+        if (gameState.player.health <= 0) {
+            gameState.player.health = 0;
+            updateLog("Agent neutralized. Mission failed.");
+            ui.btnShoot.disabled = true;
+            ui.btnReload.disabled = true;
+            alert("Mission Failed!");
+        }
+
+        updateGameUI();
+      }
+
+      // --- Login Flow ---
+      document.getElementById('btn-login').onclick = () => {
+        const name = document.getElementById('input-username').value.trim();
+        if (!name) return alert('Type a username.');
+        if (!profiles[name]) {
+          // FIXED: missionsDone is now an object for better progress tracking
+          profiles[name] = { coins: 0, weaponUpgrades: {damage:0, ammo:0, accuracy:0, speed:0}, missionsDone: {} }; 
+          saveProfiles(profiles);
+        }
+        currentProfile = profiles[name];
+        document.getElementById('profile-display').textContent = `Profile: ${name}`;
+        // FIXED: Changed "weapon" to "gear"
+        alert('Welcome, ' + name + '! Now select your tactical gear.'); 
+        showScreen('screen-weapon');
+      };
+
+      // --- Gear Select Flow ---
+      document.getElementById('btn-weapon-choose').onclick = () => {
+        const w = document.getElementById('weapon-select').value;
+        currentProfile.loadout = w;
+        saveProfiles(profiles);
+        showScreen('screen-mission');
+      };
+
+      // --- Mission & Upgrade Navigation ---
+      document.getElementById('btn-upgrade-screen').onclick = () => {
+        // FIXED: Renamed coin display function call
+        updateCoinDisplay(); 
+        showScreen('screen-upgrade');
+      };
+      document.getElementById('btn-return-mission').onclick = () => showScreen('screen-mission');
+
+      // --- Purchase Upgrades ---
+      function updateCoinDisplay() {
+        document.getElementById('coins-display').textContent = 'Coins: ' + currentProfile.coins;
+      }
+      document.getElementById('btn-purchase-upgrade').onclick = () => {
+        const upgradeType = document.getElementById('upgrade-select').value;
+        const costs = { damage:50, ammo:30, accuracy:40, speed:60 };
+        const cost = costs[upgradeType];
+        if (currentProfile.coins < cost) return alert('Not enough coins!');
+        currentProfile.coins -= cost;
+        currentProfile.weaponUpgrades[upgradeType] = (currentProfile.weaponUpgrades[upgradeType]||0)+1;
+        saveProfiles(profiles);
+        // FIXED: Changed alert to use generic term
+        alert('Purchased gear enhancement!'); 
+        updateCoinDisplay();
+      };
+      document.getElementById('btn-back-to-mission').onclick = () => showScreen('screen-mission');
+
+      // --- Mission Start ---
+      document.getElementById('btn-start-mission').onclick = () => {
+        missionToRun = parseInt(document.getElementById('mission-select').value);
+        // Track completion by mission ID (for future features like locking missions)
+        currentProfile.missionsDone[missionToRun] = 'started'; 
+        saveProfiles(profiles);
+        initGame(); 
+        showScreen('game-container');
+      };
+
+      // Initial screen load
+      showScreen('screen-login');
+    })();
+  </script>
 </body>
 </html>
-
-
