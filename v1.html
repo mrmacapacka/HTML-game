@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Strike Ops Tactical Shooter</title>
+  <style>
+    /* --- General Styles --- */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #070a0e;
+      color: #c8f0e8;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      overflow: hidden;
+    }
+    .screen {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: none; justify-content: center; align-items: center;
+      background: rgba(0,0,0,0.85);
+    }
+    .active { display: flex; }
+    .box {
+      background: #111a22;
+      border-radius: 12px;
+      padding: 2rem;
+      min-width: 300px;
+      max-width: 90%;
+      box-shadow: 0 0 20px #00ff99;
+      text-align: center;
+    }
+    h1 { margin-bottom: 1rem; color: #00ff77; }
+    input, select, button {
+      margin: .5rem 0;
+      padding: .6rem 1rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: none;
+      width: 100%;
+    }
+    input { background: #1a2a33; color: #c8f0e8; }
+    button {
+      background: #00cc77; color: #fff;
+      cursor: pointer; transition: .3s;
+    }
+    button:hover:not(:disabled) { background: #00ee99; }
+    button:disabled { background: #005422; cursor: not-allowed; }
+    select { background: #1a2a33; color: #c8f0e8; }
+
+    /* --- Navigation Bars --- */
+    #nav-bar {
+      position: absolute; top: 0; width: 100%;
+      background: #001822; padding: .5rem;
+      display: flex; justify-content: space-between;
+      box-shadow: 0 0 20px #00ff99 inset;
+    }
+    #nav-bar button { flex: none; max-width: none; width: auto; margin: 0 .5rem; padding: .4rem .8rem; }
+    #profile-display { font-weight: bold; }
+
+    /* --- Game Screen Styles (reuse earlier styles) --- */
+    /* ... (same styles from previous polished version for #level-info, buttons, log) ... */
+    /* For brevity not repeated—the prior polished game CSS carries over here */
+
+  </style>
+</head>
+<body>
+  <!-- --- Login Screen --- -->
+  <div id="screen-login" class="screen active">
+    <div class="box">
+      <h1>Strike Ops Login</h1>
+      <input id="input-username" placeholder="Enter username" maxlength="20">
+      <button id="btn-login">Login / Create Profile</button>
+    </div>
+  </div>
+
+  <!-- --- Weapon Select Screen --- -->
+  <div id="screen-weapon" class="screen">
+    <div class="box">
+      <h1>Select Your Starter Weapon</h1>
+      <select id="weapon-select">
+        <option>Assault Rifle</option>
+        <option>Sniper Rifle</option>
+        <option>SMG</option>
+        <option>Shotgun</option>
+      </select>
+      <button id="btn-weapon-choose">Choose Weapon</button>
+    </div>
+  </div>
+
+  <!-- --- Mission Select Screen --- -->
+  <div id="screen-mission" class="screen">
+    <div class="box">
+      <h1>Mission Select</h1>
+      <select id="mission-select">
+        <option value="1">Mission 1</option>
+        <option value="2">Mission 2</option>
+        <option value="3">Mission 3</option>
+        <option value="4">Mission 4</option>
+        <option value="5">Mission 5</option>
+      </select>
+      <button id="btn-start-mission">Start Mission</button>
+      <button id="btn-upgrade-screen">Weapon Upgrades</button>
+    </div>
+  </div>
+
+  <!-- --- Upgrade Screen --- -->
+  <div id="screen-upgrade" class="screen">
+    <div class="box">
+      <h1>Weapon Upgrades</h1>
+      <div id="coins-display">Coins: 0</div>
+      <select id="upgrade-select">
+        <option value="damage">+5–10 Damage (50 coins)</option>
+        <option value="ammo">+5 Ammo Capacity (30 coins)</option>
+        <option value="accuracy">+5% Accuracy (40 coins)</option>
+        <option value="speed">–0.2s Reload (60 coins)</option>
+      </select>
+      <button id="btn-purchase-upgrade">Purchase</button>
+      <button id="btn-back-to-mission">Back</button>
+    </div>
+  </div>
+
+  <!-- --- Gameplay Screen --- -->
+  <main id="game-container" class="screen">
+    <div id="nav-bar">
+      <div id="profile-display">Profile: —</div>
+      <button id="btn-return-mission">Mission Select</button>
+    </div>
+    <div class="box" style="flex-direction: column; width:80%; max-width:800px;">
+      <h1>Strike Ops Tactical Shooter</h1>
+      <div id="level-info">Mission 1</div>
+      <div id="status"></div>
+      <div id="enemy-status"></div>
+      <div id="weapon-info"></div>
+      <div id="actions">
+        <!-- same buttons: shoot, reload, grenade, cover, switch, upgradeBtn -->
+      </div>
+      <div id="log"></div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      // Profile & storage
+      const usersKey = 'strike_ops_profiles';
+      function loadProfiles() {
+        return JSON.parse(localStorage.getItem(usersKey)||'{}');
+      }
+      function saveProfiles(profiles) {
+        localStorage.setItem(usersKey, JSON.stringify(profiles));
+      }
+
+      let currentProfile = null, profiles = loadProfiles();
+
+      // Screen switch helper
+      function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+      }
+
+      // --- Login Flow ---
+      document.getElementById('btn-login').onclick = () => {
+        const name = document.getElementById('input-username').value.trim();
+        if (!name) return alert('Type a username.');
+        if (!profiles[name]) {
+          profiles[name] = { coins: 0, weaponUpgrades: {}, missionsDone: [] };
+          saveProfiles(profiles);
+        }
+        currentProfile = profiles[name];
+        document.getElementById('profile-display').textContent = `Profile: ${name}`;
+        alert('Welcome, ' + name + '! Now select your weapon.');
+        showScreen('screen-weapon');
+      };
+
+      // --- Weapon Select Flow ---
+      document.getElementById('btn-weapon-choose').onclick = () => {
+        const w = document.getElementById('weapon-select').value;
+        currentProfile.loadout = w;
+        saveProfiles(profiles);
+        showScreen('screen-mission');
+      };
+
+      // --- Mission & Upgrade Navigation ---
+      document.getElementById('btn-upgrade-screen').onclick = () => {
+        showScreen('screen-upgrade');
+        updateCoinDisplay();
+      };
+      document.getElementById('btn-return-mission').onclick = () => showScreen('screen-mission');
+
+      // --- Purchase Upgrades ---
+      function updateCoinDisplay() {
+        document.getElementById('coins-display').textContent = 'Coins: ' + currentProfile.coins;
+      }
+      document.getElementById('btn-purchase-upgrade').onclick = () => {
+        const upgradeType = document.getElementById('upgrade-select').value;
+        const costs = { damage:50, ammo:30, accuracy:40, speed:60 };
+        const cost = costs[upgradeType];
+        if (currentProfile.coins < cost) return alert('Not enough coins!');
+        currentProfile.coins -= cost;
+        currentProfile.weaponUpgrades[upgradeType] = (currentProfile.weaponUpgrades[upgradeType]||0)+1;
+        saveProfiles(profiles);
+        alert('Purchased ' + upgradeType + ' upgrade!');
+        updateCoinDisplay();
+      };
+      document.getElementById('btn-back-to-mission').onclick = () => showScreen('screen-mission');
+
+      // --- Mission Start ---
+      document.getElementById('btn-start-mission').onclick = () => {
+        missionToRun = parseInt(document.getElementById('mission-select').value);
+        currentProfile.missionsDone.push(missionToRun);
+        saveProfiles(profiles);
+        initGame(); showScreen('game-container');
+      };
+
+      // --- Reuse previous polished game logic, but now injecting upgrades & save progress ---
+      // To save space here, assume we integrate the previous game logic & UI scripts
+      // and at mission end, reward coins (e.g., +20 per enemy killed), then go back to mission screen.
+      // The weapon upgrades from profile.weaponUpgrades are stacked on weapon stats.
+
+      // NOTE: This is a structural template. You’d merge the prior game's JS logic in initGame() and
+      // use currentProfile.loadout & upgrades to adjust initial weapon stats and reward + currentProfile.coins.
+
+      let missionToRun = 1;
+      function initGame() { console.log('Starting mission', missionToRun);
+        // Reset game with missionToRun, load upgrades, hook UI, etc.
+        // After mission victory/failure:
+        //  currentProfile.coins += earnedCoins;
+        //  saveProfiles(profiles);
+      }
+
+      // Reveal login
+      showScreen('screen-login');
+    })();
+  </script>
+</body>
+</html>
+
+
